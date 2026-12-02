@@ -414,7 +414,12 @@ gitea-theme-meta-info {
   --color-secondary-nav-bg: var(--rv-canvas);
   --color-footer: var(--rv-canvas);
   --color-code-bg: var(--rv-surface-2);
-  --color-console-bg: var(--rv-surface-1);
+  --color-console-bg: var(--rv-inset);
+  --color-console-fg: var(--rv-ink);
+  --color-console-fg-subtle: var(--rv-ink-2);
+  --color-console-hover-bg: var(--rv-hover);
+  --color-console-active-bg: var(--rv-press);
+  --color-console-link: var(--rv-ink-2);
   --color-expand-button: var(--rv-surface-3);
   --color-input-background: var(--rv-inset);
   --color-input-toggle-background: var(--rv-surface-3);
@@ -502,6 +507,178 @@ gitea-theme-meta-info {
 
   --border-radius: var(--rv-radius);
   --border-radius-medium: var(--rv-radius-lg);
+}
+/*
+ * Actions run view. Rules are rooted at #repo-action-view: the id outranks the component's
+ * scoped [data-v] selectors without !important. Fullscreen moves the right column into
+ * .full.height, so panel rules match there too via :is() (keeps the id specificity).
+ */
+
+/* Upstream makes the run view full-bleed; keep it in the 1280 column under the repo header. */
+#repo-action-view > .ui.fluid.container {
+  width: 1280px;
+  max-width: calc(100% - 2 * var(--page-margin-x));
+}
+
+#repo-action-view .action-info-summary-title-text,
+#repo-action-view .action-info-summary-title-index {
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.015em;
+}
+
+#repo-action-view .action-info-summary-title-text {
+  font-weight: var(--font-weight-medium);
+  color: var(--rv-ink);
+}
+
+#repo-action-view .action-info-summary-title-index {
+  color: var(--rv-ink-3);
+}
+
+#repo-action-view .action-view-body {
+  gap: 24px;
+  padding-top: 16px;
+}
+
+/* Sidebar: same rows as the settings/activity vertical menus. */
+#repo-action-view .action-view-left {
+  flex: 0 0 256px;
+  width: 256px;
+}
+
+#repo-action-view .action-view-left > .ui.divider {
+  display: none;
+}
+
+#repo-action-view .left-list-header {
+  margin: 16px 0 4px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  color: var(--rv-ink-3);
+}
+
+#repo-action-view .action-view-sidebar-list {
+  gap: 2px;
+  margin: 0;
+}
+
+#repo-action-view .action-view-sidebar-list > .item {
+  min-height: var(--rv-h);
+  padding-top: 0;
+  padding-bottom: 0;
+  border-radius: var(--rv-radius);
+  color: var(--rv-ink-3);
+}
+
+#repo-action-view .action-view-sidebar-list > .item:hover {
+  background: var(--rv-hover);
+  color: var(--rv-ink);
+}
+
+#repo-action-view .action-view-sidebar-list > .item.selected {
+  background: var(--rv-press);
+  color: var(--rv-ink);
+  font-weight: var(--font-weight-medium);
+}
+
+#repo-action-view .action-view-sidebar-list .job-duration {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--rv-ink-3);
+}
+
+/* Right panel: a surface card; inner dividers use the soft hairline. */
+#repo-action-view .action-view-right,
+.action-view-right.fullscreen {
+  --rv-job-header-h: 52px;
+}
+
+:is(#repo-action-view, .full.height) .action-view-right-panel {
+  --color-secondary: var(--rv-line);
+  border: 1px solid var(--rv-line);
+  border-radius: var(--rv-radius-lg);
+}
+
+/* Sticky rows need an opaque background, so the header is a solid surface, not a tint. */
+:is(#repo-action-view, .full.height) .job-info-header {
+  height: var(--rv-job-header-h);
+  padding: 0 12px 0 16px;
+  background: var(--rv-surface-1);
+  border-radius: calc(var(--rv-radius-lg) - 1px);
+}
+
+:is(#repo-action-view, .full.height) .job-info-header:has(+ .job-step-container) {
+  border-radius: calc(var(--rv-radius-lg) - 1px) calc(var(--rv-radius-lg) - 1px) 0 0;
+}
+
+:is(#repo-action-view, .full.height) .job-info-header .job-info-header-title {
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--rv-ink);
+}
+
+:is(#repo-action-view, .full.height) .job-info-header .job-info-header-detail {
+  color: var(--rv-ink-3);
+}
+
+:is(#repo-action-view, .full.height) .job-step-container {
+  padding: 6px 0;
+}
+
+:is(#repo-action-view, .full.height) .job-step-section {
+  margin: 0 6px;
+}
+
+:is(#repo-action-view, .full.height) .job-step-container .job-step-summary {
+  min-height: var(--rv-h);
+  padding: 0 10px;
+  border-radius: var(--rv-radius);
+  color: var(--rv-ink-2);
+}
+
+:is(#repo-action-view, .full.height) .job-step-container .job-step-summary.step-expandable:not(.selected):hover {
+  background: var(--rv-hover);
+  color: var(--rv-ink);
+}
+
+:is(#repo-action-view, .full.height) .job-step-container .job-step-summary.selected {
+  top: var(--rv-job-header-h);
+  background: linear-gradient(var(--rv-press), var(--rv-press)), var(--color-console-bg);
+  color: var(--rv-ink);
+}
+
+:is(#repo-action-view, .full.height) .job-step-summary .step-summary-duration {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--rv-ink-3);
+}
+
+:is(#repo-action-view, .full.height) .job-step-section .job-step-logs {
+  margin: 4px 0 8px;
+  line-height: 20px;
+}
+
+:is(#repo-action-view, .full.height) .job-log-line .line-num {
+  color: var(--rv-ink-4);
+}
+
+/* Fullscreen log: the panel fills the viewport, a card frame would only leave stray corners. */
+:is(#repo-action-view, .full.height) .action-view-right.fullscreen .action-view-right-panel {
+  border: 0;
+  border-radius: 0;
+}
+
+:is(#repo-action-view, .full.height) .action-view-right.fullscreen .job-info-header {
+  border-radius: 0;
+}
+
+@media (max-width: 767.98px) {
+  #repo-action-view .action-view-left {
+    flex: none;
+    width: 100%;
+  }
 }
 /* Sign-in and 2FA: one narrow centred column on an empty canvas, no navbar or footer. */
 body:has(.rv-auth) :is(#navbar, .page-footer) {

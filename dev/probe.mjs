@@ -64,4 +64,31 @@ const dot = await page.evaluate(() => {
 });
 console.log("label ::before", JSON.stringify(dot));
 
+// Actions run view: needs a real workflow run; skipped with a note on a fresh seed.
+await page.goto(`${BASE}/revikalabs/web/actions`);
+const runHref = await page.evaluate(
+  () => document.querySelector('.run-list .item-title a[href*="/actions/runs/"]')?.getAttribute("href") || null,
+);
+if (runHref) {
+  await page.goto(`${BASE}${runHref}`);
+  await page.waitForTimeout(800);
+  // The job page has the log panel: header, steps and the sticky offsets.
+  const jobHref = await page.evaluate(
+    () => document.querySelector('.action-view-sidebar-list a[href*="/jobs/"]')?.getAttribute("href") || null,
+  );
+  if (jobHref) await page.goto(`${BASE}${jobHref}`);
+  await page.waitForTimeout(1200); // Vue run view renders after the run data loads
+  await report("actions run", [
+    ["#repo-action-view > .ui.fluid.container", ["width", "max-width", "margin-left"]],
+    [".action-view-left", ["width", "flex-basis"]],
+    [".action-view-sidebar-list > .item.selected", ["background-color", "min-height", "border-radius"]],
+    [".action-view-right-panel", ["border-top-width", "border-top-color", "border-radius", "background-color"]],
+    [".job-info-header", ["height", "background-color"]],
+    [".job-step-summary", ["min-height", "padding", "border-radius"]],
+    [".action-info-summary-title-text", ["font-size", "font-weight", "color"]],
+  ]);
+} else {
+  console.log("\n## actions run skipped: no workflow runs; run the seeded ci.yml with an act_runner first");
+}
+
 await browser.close();

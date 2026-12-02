@@ -33,6 +33,26 @@ Gitea runs on http://localhost:3300 in `RUN_MODE=dev`, so template edits apply o
 
 `npm run check` fails when the committed `dist/` is out of date. Reset the instance with `docker compose -f dev/docker-compose.yml down -v`, then start and seed again.
 
+The Actions run view (`actions-run` shot, run-view probes and the `/actions/runs/1` audit page) needs a real workflow run. Start a throwaway runner in host mode and push a commit to trigger the seeded `ci.yml`:
+
+```sh
+TOKEN=$(docker compose -f dev/docker-compose.yml exec -T gitea gitea actions generate-runner-token | tail -1)
+docker run -d --name gitea-theme-dev-runner --network gitea-theme-dev_default \
+  -e GITEA_INSTANCE_URL=http://gitea:3000 -e GITEA_RUNNER_REGISTRATION_TOKEN=$TOKEN \
+  -e GITEA_RUNNER_NAME=theme-dev -e GITEA_RUNNER_LABELS=ubuntu-latest:host gitea/act_runner:latest
+python3 - <<'EOF'   # push a commit to trigger ci.yml
+import base64, json, urllib.request
+req = urllib.request.Request("http://localhost:3300/api/v1/repos/revikalabs/web/contents/README.md?ref=main")
+req.add_header("Authorization", "Basic " + base64.b64encode(b"revika:revika-dev-pass").decode())
+f = json.load(urllib.request.urlopen(req))
+body = {"content": f["content"], "sha": f["sha"], "message": "ci: trigger workflow"}
+req = urllib.request.Request("http://localhost:3300/api/v1/repos/revikalabs/web/contents/README.md", method="PUT")
+req.add_header("Authorization", "Basic " + base64.b64encode(b"revika:revika-dev-pass").decode())
+req.add_header("Content-Type", "application/json")
+print(urllib.request.urlopen(req, json.dumps(body).encode()).status)
+EOF
+```
+
 ## Screenshots
 
 Dark scheme:
@@ -45,7 +65,7 @@ Light scheme:
 ![Project board, light](docs/screenshots/light/project.png)
 ![Sign in, light](docs/screenshots/light/login.png)
 
-More pages: [issues](docs/screenshots/dark/issues.png) · [issue](docs/screenshots/dark/issue.png) · [pull request](docs/screenshots/dark/pr.png) · [dashboard](docs/screenshots/dark/dashboard.png) · [pulls](docs/screenshots/dark/pulls.png) · [organization](docs/screenshots/dark/org.png) · [settings](docs/screenshots/dark/settings.png) · [2FA](docs/screenshots/dark/twofa.png) · [branch menu](docs/screenshots/dark/branch-menu.png) · [PR sidebar](docs/screenshots/dark/pr-sidebar.png) — the same set for the light scheme lives in [`docs/screenshots/light/`](docs/screenshots/light/).
+More pages: [issues](docs/screenshots/dark/issues.png) · [issue](docs/screenshots/dark/issue.png) · [pull request](docs/screenshots/dark/pr.png) · [dashboard](docs/screenshots/dark/dashboard.png) · [pulls](docs/screenshots/dark/pulls.png) · [organization](docs/screenshots/dark/org.png) · [settings](docs/screenshots/dark/settings.png) · [Actions list](docs/screenshots/dark/actions.png) · [Actions run](docs/screenshots/dark/actions-run.png) · [2FA](docs/screenshots/dark/twofa.png) · [branch menu](docs/screenshots/dark/branch-menu.png) · [PR sidebar](docs/screenshots/dark/pr-sidebar.png) — the same set for the light scheme lives in [`docs/screenshots/light/`](docs/screenshots/light/).
 
 ## Install
 

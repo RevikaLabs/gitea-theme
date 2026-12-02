@@ -85,7 +85,12 @@
   --color-secondary-nav-bg: var(--rv-canvas);
   --color-footer: var(--rv-canvas);
   --color-code-bg: var(--rv-surface-2);
-  --color-console-bg: var(--rv-surface-1);
+  --color-console-bg: var(--rv-inset);
+  --color-console-fg: var(--rv-ink);
+  --color-console-fg-subtle: var(--rv-ink-2);
+  --color-console-hover-bg: var(--rv-hover);
+  --color-console-active-bg: var(--rv-press);
+  --color-console-link: var(--rv-ink-2);
   --color-expand-button: var(--rv-surface-3);
   --color-input-background: var(--rv-inset);
   --color-input-toggle-background: var(--rv-surface-3);

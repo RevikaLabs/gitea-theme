@@ -19,6 +19,7 @@ const PAGES = {
   project: "/revikalabs/web/projects/1",
   org: "/revikalabs",
   settings: "/user/settings/appearance",
+  actions: "/revikalabs/web/actions",
 };
 
 // SCHEME=light swaps the served theme file, so screenshots don't depend on the user's theme setting.
@@ -78,6 +79,23 @@ for (const [name, path] of Object.entries(PAGES)) {
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}${name}.png` });
   console.log(`${out}${name}.png`);
+}
+
+// Run view needs a real run (a runner executed the workflow); the Vue app renders after
+// the run data loads, so settle before the shot. Skipped with a note on a fresh seed.
+if (!only.length || only.includes("actions-run")) {
+  await page.goto(`${BASE}/revikalabs/web/actions`, { waitUntil: "load" });
+  const runHref = await page.evaluate(
+    () => document.querySelector('.run-list .item-title a[href*="/actions/runs/"]')?.getAttribute("href") || null,
+  );
+  if (!runHref) {
+    console.log("actions-run skipped: no workflow runs; run the seeded ci.yml with an act_runner first");
+  } else {
+    await page.goto(BASE + runHref, { waitUntil: "load" });
+    await page.waitForTimeout(1000);
+    await page.screenshot({ path: `${out}actions-run.png` });
+    console.log(`${out}actions-run.png`);
+  }
 }
 
 if (!only.length || only.includes("branch-menu")) {

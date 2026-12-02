@@ -187,6 +187,18 @@ export function RideHistoryPage({ rides, loading }) {
 }
 """
 
+CI_WORKFLOW = """name: ci
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build
+        run: echo "building revika web"
+      - name: Test
+        run: echo "tests pass"
+"""
+
 LABELS = [("Bug", "#eb5757"), ("Design", "#4ea7fc"), ("Performance", "#4cb782"), ("iOS", "#f2c94c"),
           ("Android", "#5e6ad2"), ("System2026", "#f2994a"), ("AI", "#9b9b9b")]
 
@@ -800,6 +812,7 @@ def seed_web():
     put_file("src/hooks/useRideHistory.ts", HOOK_V1, "feat: ride history hook", author="didier")
     put_file("src/views/RideHistoryPage.tsx", PAGE_V1, "feat: ride history page", author="andreas")
     put_file(".gitignore", "node_modules\ndist\n", "chore: gitignore")
+    put_file(".gitea/workflows/ci.yml", CI_WORKFLOW, "ci: build and test")
 
     api("POST", f"/repos/{ORG}/{REPO}/branches", {"new_branch_name": "ride/drv-364-reset-dimmed-rows",
                                                   "old_branch_name": "main"})

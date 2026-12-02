@@ -15,6 +15,7 @@ const PAGES = [
   "/revikalabs/api/activity", "/revikalabs/web/settings", "/user/settings", "/repo/create",
   "/explore/users", "/explore/organizations", "/revikalabs/-/projects", "/revika?tab=stars",
   "/revikalabs/web/releases", "/revikalabs/web/wiki", "/revikalabs/web/actions",
+  "/revikalabs/web/actions/runs/1", "/revikalabs/web/actions/runs/1/jobs/0",
   "/revikalabs/web/compare/main...main", "/notifications", "/user/settings/appearance", "/-/admin",
 ];
 
@@ -48,6 +49,11 @@ for (const width of [1024, 1440]) {
 
   for (const path of PAGES) {
     await page.goto(BASE + path, { waitUntil: "load" });
+    // The run view needs a real workflow run; on a fresh seed run 1 does not exist (404 page).
+    if (path.includes("/actions/runs/") && !(await page.locator("#repo-action-view").count())) {
+      console.log(`skip ${path}: no workflow runs; run the seeded ci.yml with an act_runner first`);
+      continue;
+    }
     // Audit the expanded state too: open every <details> (merge instructions, settings groups).
     // Click the summary like a user would; setting .open directly can leave a stale layout box.
     for (const s of await page.locator("details:not([open]) > summary:visible").all()) await s.click().catch(() => {});
